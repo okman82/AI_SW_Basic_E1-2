@@ -17,6 +17,7 @@
 | 언어 | JavaScript |
 | 스타일링 | 순수 CSS (CSS 변수 기반 테마, 컴포넌트별 CSS 파일) |
 | 배포 | Vercel |
+| 보너스 (§6) | 전역 상태(Context API) / 성능 최적화(`useMemo`/`useCallback`/`React.memo`) / 인증(Supabase Auth + 보호 라우트) |
 
 ## 설치 및 실행
 
@@ -199,14 +200,23 @@ npm run build
 - `TodoForm`은 등록 시 기본값 `'대기'`로 상태를 같이 저장하고, 수정 시에는 **상태가 실제로 바뀐 경우에만** `status_changed_at`을 갱신 (안 바뀌었으면 그 필드를 payload에서 아예 빼서 기존 값을 보존).
 - 로컬 브라우저로 등록(상태 직접 선택)→수정(상태 유지 시 변경일 불변 확인)→상태 드롭다운 변경(배지/변경일 즉시 갱신) 전부 검증 후 커밋·push.
 
-### 현재 상태 (최신) — 필수 요구사항 구현 완료
+### 2026-12-14 — 16. 보너스 과제 3가지 전부 진행 (§6)
 
-- **0~9단계 전부 완료 + 상태 모델 확장.** workflow.md §4 필수 기능 요구사항 전체 구현 및 배포 검증 완료.
+- **§6-1 전역 상태:** `src/context/AuthContext.jsx` (Context API)에 로그인 사용자를 전역으로 보관. `Layout`(네비게이션에 이메일/로그인 링크 전환), `Profile`, `ProtectedRoute`가 각자 `useAuth()`로 같은 상태를 구독 — props로 일일이 내려주지 않아도 트리 어디서든 접근 가능함을 보여줌.
+- **§6-3 인증:** `Login.jsx`에서 Supabase Auth `signInWithPassword`/`signUp`로 로그인·회원가입을 한 폼에서 처리 (모드 전환). `ProtectedRoute.jsx`가 `/profile`을 감싸서, 비로그인 상태로 접근하면 `/login`으로 리다이렉트.
+- **§6-2 성능 최적화:** `TodoCard`를 `React.memo`로 감쌈. 다만 `onClick`을 매번 새로 만드는 인라인 함수로 넘기면 `memo`가 무력화되므로, `TodoList`에서 `useCallback`으로 고정한 `onOpen(id)`를 내려주도록 구조를 바꿈. 추가로 상태별 개수 요약(`대기 N · 진행중 N · ...`)을 `useMemo`로 계산해 `todos`가 바뀔 때만 다시 세도록 함.
+- **테스트 중 발견:** Supabase 프로젝트에 "Confirm email"이 켜져 있어 회원가입 직후 로그인이 "Email not confirmed"로 막힘. 사용자가 Supabase 대시보드에서 이 설정을 꺼서(Authentication → Providers → Email), 테스트 계정으로 가입→자동 로그인→`/profile` 접근→로그아웃까지 전체 흐름을 로컬에서 검증 완료.
+  > 참고: "Confirm email"은 테스트를 위해 꺼둔 상태입니다. 실제 서비스라면 켜두는 게 정상이지만, 이 미션은 인증 고급 기능이 평가 대상이 아니라서(RULE §5-4) 꺼둔 채로 제출해도 무방합니다. 필요하면 다시 켜도 로그인 기능 자체는 동일하게 동작합니다.
+- Vercel 프로덕션에도 푸시 후 재배포 반영, 재검증함.
+
+### 현재 상태 (최신) — 필수 요구사항 + 보너스 과제 전부 완료
+
+- **0~9단계 + 상태 모델 확장 + 보너스 §6 3가지 전부 완료.**
 - 재사용 컴포넌트 9개: `Button`, `Input`, `Select`, `Card`, `Loading`, `EmptyState`, `ErrorState`, `TodoCard`, `StatusBadge` (모두 prop에 따라 표시/동작이 달라짐 — §4.2 "최소 8개" 요건 충족).
-- 커스텀 훅 2개: `useTodos()`, `useTodoDetail(id)`.
-- 라우트 7개(`/`, `/login`, `/todos`, `/todos/new`, `/todos/:id`, `/todos/:id/edit`, `/profile`) + NotFound.
+- 커스텀 훅 2개: `useTodos()`, `useTodoDetail(id)`. 전역 상태 1개: `AuthContext`.
+- 라우트 7개(`/`, `/login`, `/todos`, `/todos/new`, `/todos/:id`, `/todos/:id/edit`, `/profile`) + NotFound. `/profile`은 보호 라우트.
 - 할 일 필드: 제목, 내용, 상태(대기/진행중/보류/완료), 작성일자, 최종 상태 변경일.
-- 다음은 보너스 과제(전역 상태/성능 최적화/인증) 적용 여부 결정, 그리고 최신 코드 기준으로 배포 환경 재검증.
+- 성능 최적화: `TodoCard`(`React.memo`) + `TodoList`의 `useCallback`/`useMemo`.
 - 이 README의 "작업 기록" 섹션은 이후 모든 단계가 끝날 때마다 계속 이어서 기록합니다.
 
 ---
