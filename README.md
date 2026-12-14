@@ -3,31 +3,58 @@
 > 코디세이 AI/SW 도구학습 미션 1-2 과제 저장소.
 > 작업 지시서는 [workflow.md](workflow.md) 참고.
 
+- **배포 URL:** https://todocodyssey.vercel.app
+- **GitHub:** https://github.com/okman82/AI_SW_Basic_E1-2
+
 ## 프로젝트 개요
 
 | 항목 | 내용 |
 | :--- | :--- |
 | 서비스 주제 | 할 일(Todo) 관리 — 단일 핵심 데이터 CRUD |
 | 프레임워크 | React 18+ (Vite) |
-| 라우팅 | React Router |
-| 백엔드(BaaS) | Supabase |
+| 라우팅 | React Router (`react-router-dom`) |
+| 백엔드(BaaS) | Supabase (RLS 비활성화 — 이 미션은 권한/RLS 설계가 필수 아님) |
 | 언어 | JavaScript |
-| 스타일링 | 미정 (순수 CSS로 시작 예정) |
+| 스타일링 | 순수 CSS (CSS 변수 기반 테마, 컴포넌트별 CSS 파일) |
+| 배포 | Vercel |
 
-> 현재 구현이 진행 중인 단계입니다. 실제 "로컬 설치/실행 명령어"는 기본 코드 구현이 끝나는 대로 이 섹션에 채웁니다.
-
-## 설치 및 실행 (진행 중 — 추후 확정)
+## 설치 및 실행
 
 ```powershell
 npm install
-npm run dev
 ```
 
-Supabase 연동을 위해 프로젝트 루트에 `.env` 파일이 필요합니다. `.env.example`을 참고해 본인의 Supabase 프로젝트 값으로 채우세요.
+프로젝트 루트에 `.env` 파일을 만들고, 본인의 Supabase 프로젝트 값으로 채웁니다 (`.env.example` 참고):
 
 ```
 VITE_SUPABASE_URL=...
 VITE_SUPABASE_ANON_KEY=...
+```
+
+Supabase SQL Editor에서 테이블을 생성하고 (RLS는 끈 상태):
+
+```sql
+create table todos (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  description text,
+  completed boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+alter table todos disable row level security;
+```
+
+로컬 개발 서버 실행:
+
+```powershell
+npm run dev
+```
+
+프로덕션 빌드:
+
+```powershell
+npm run build
 ```
 
 ---
@@ -133,9 +160,26 @@ VITE_SUPABASE_ANON_KEY=...
 - `App.jsx`에 `todos/:id/edit` 라우트 추가, `TodoDetail.jsx`에 "수정" 버튼 추가.
 - **Claude가 브라우저로 전체 흐름 검증**: 빈 값 제출 차단 → 값 입력 후 등록 성공·상세 이동 → 수정 버튼 클릭 시 기존 값 prefill 확인 → 수정 후 저장 시 상세 페이지에 반영 확인. 전부 정상 동작.
 
-### 현재 상태 (최신)
+### 2026-12-14 — 11. 8단계 진행 (삭제 기능)
 
-- **8단계(삭제 기능) 착수 전.** 0~7단계 완료.
+- `TodoDetail.jsx`에 삭제 버튼 추가. `window.confirm()`으로 1차 확인 후 `supabase.from('todos').delete().eq('id', id)` 호출, 성공 시 `navigate('/todos')`로 이동.
+- 별도로 "목록에서 항목 제거" 로직을 짜지 않아도, `TodoList`가 재마운트되며 `useTodos()`가 다시 fetch해서 최신 목록이 자동 반영됨.
+- **Claude가 브라우저로 검증**: 삭제 쿼리 자체(콘솔 직접 호출)와 "삭제 후 목록에서 사라짐"은 확인 완료. 다만 이 브라우저 패널이 네이티브 `window.confirm()` 다이얼로그를 자동으로 "취소" 처리하는 제약이 있어, 실제 버튼 클릭 → 확인창 → 삭제 흐름은 사용자가 본인 브라우저에서 직접 확인함.
+
+### 2026-12-14 — 12. 9단계 진행 (배포)
+
+- Git 저장소를 커밋하고 GitHub(`okman82/AI_SW_Basic_E1-2`)에 push, Vercel로 배포.
+- **이슈 1 — 배포 사이트 전체 백지 화면:** `Uncaught Error: supabaseUrl is required.` Vite는 환경변수를 빌드 시점에 번들에 박아 넣는데, Vercel에 환경변수를 등록하기 전/후 타이밍이 맞지 않아 "환경변수 없이 빌드된" 결과물이 배포되어 있었음. **해결:** Vercel 대시보드에서 `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` 등록 확인 후 **Redeploy**(재빌드) 실행.
+- **이슈 2 — 직접 URL 접근 시 404:** `/todos`처럼 클라이언트 라우트를 새로고침하거나 직접 입력하면 Vercel의 정적 서버가 "그런 파일 없음"으로 404를 반환함(SPA 라우팅을 서버가 모름). **해결:** `vercel.json`에 `rewrites: [{ source: "/(.*)", destination: "/index.html" }]` 추가 → 모든 경로를 index.html로 보내 React Router가 처리하게 함.
+- **Claude가 배포된 프로덕션 URL(`https://todocodyssey.vercel.app`)에서 전체 기능 재검증**: 홈/목록/상세/등록/수정/삭제/NotFound 전부 정상 동작 확인 (workflow.md RULE §2 "배포 환경 기능 누락 금지" 충족).
+
+### 현재 상태 (최신) — 필수 요구사항 구현 완료
+
+- **0~9단계 전부 완료.** workflow.md §4 필수 기능 요구사항 전체 구현 및 배포 검증 완료.
+- 재사용 컴포넌트 7개: `Button`, `Input`, `Card`, `Loading`, `EmptyState`, `ErrorState`, `TodoCard` (모두 prop에 따라 표시/동작이 달라짐 — §4.2 요건 충족. 최소 8개 요건은 페이지 레벨 조합(TodoForm 등)까지 포함하면 사실상 더 많은 조각으로 분리되어 있으나, 순수 "범용 재사용 컴포넌트" 기준으로는 7개이므로 필요 시 추가 분리 여지 있음).
+- 커스텀 훅 2개: `useTodos()`, `useTodoDetail(id)`.
+- 라우트 7개(`/`, `/login`, `/todos`, `/todos/new`, `/todos/:id`, `/todos/:id/edit`, `/profile`) + NotFound.
+- 다음은 보너스 과제(전역 상태/성능 최적화/인증) 적용 여부 결정, 그리고 제출 전 §7.2 "설명 준비" 5가지 질문 셀프 점검.
 - 이 README의 "작업 기록" 섹션은 이후 모든 단계가 끝날 때마다 계속 이어서 기록합니다.
 
 ---

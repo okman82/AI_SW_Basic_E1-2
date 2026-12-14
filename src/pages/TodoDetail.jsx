@@ -5,6 +5,7 @@ import { useTodoDetail } from '../hooks/useTodoDetail'
 import Loading from '../components/Loading'
 import ErrorState from '../components/ErrorState'
 import Button from '../components/Button'
+import StatusBadge from '../components/StatusBadge'
 import './TodoDetail.css'
 
 // "/todos/:id" 라우트 — mission 요구사항의 "라우트 파라미터를 사용하는 상세 조회" 화면.
@@ -51,8 +52,7 @@ export default function TodoDetail() {
       <h1>{todo.title}</h1>
       {todo.description && <p className="todo-detail-desc">{todo.description}</p>}
       <p>
-        상태:{' '}
-        <strong>{todo.completed ? '완료' : '진행중'}</strong>
+        상태: <StatusBadge completed={todo.completed} />
       </p>
 
       {deleteError && <ErrorState message={deleteError} />}
