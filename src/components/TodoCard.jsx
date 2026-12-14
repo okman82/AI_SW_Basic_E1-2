@@ -10,7 +10,7 @@ export default function TodoCard({ todo, onClick }) {
     <Card onClick={onClick}>
       <h3 className="todo-card-title">{todo.title}</h3>
       {todo.description && <p className="todo-card-desc">{todo.description}</p>}
-      <StatusBadge completed={todo.completed} />
+      <StatusBadge status={todo.status} />
     </Card>
   )
 }

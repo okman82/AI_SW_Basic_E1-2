@@ -3,9 +3,11 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useTodoDetail } from '../hooks/useTodoDetail'
 import Input from '../components/Input'
+import Select from '../components/Select'
 import Button from '../components/Button'
 import Loading from '../components/Loading'
 import ErrorState from '../components/ErrorState'
+import { TODO_STATUSES } from '../lib/constants'
 import './TodoForm.css'
 
 // "/todos/new"와 "/todos/:id/edit" 두 라우트가 같은 컴포넌트를 공유한다.
@@ -21,6 +23,7 @@ export default function TodoForm() {
   // Controlled Input: 입력값을 React state로 직접 관리한다 (§4.3).
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [status, setStatus] = useState('대기') // 등록 모드 기본값: 대기
   const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null)
@@ -31,6 +34,7 @@ export default function TodoForm() {
     if (isEditMode && todo) {
       setTitle(todo.title)
       setDescription(todo.description ?? '')
+      setStatus(todo.status)
     }
   }, [isEditMode, todo])
 
@@ -58,6 +62,13 @@ export default function TodoForm() {
     setSubmitError(null)
 
     const payload = { title: title.trim(), description: description.trim() }
+
+    // status가 등록 시점이거나, 수정 중 실제로 바뀐 경우에만 status_changed_at을 같이 갱신한다.
+    // (바뀌지 않았다면 payload에 아예 넣지 않아서 기존 값을 그대로 둔다.)
+    if (!isEditMode || status !== todo.status) {
+      payload.status = status
+      payload.status_changed_at = new Date().toISOString()
+    }
 
     // 3) 모드에 따라 등록(insert) 또는 수정(update)을 호출한다.
     const { data, error } = isEditMode
@@ -96,6 +107,7 @@ export default function TodoForm() {
           placeholder="상세 내용"
           error={fieldErrors.description}
         />
+        <Select label="상태" value={status} onChange={(e) => setStatus(e.target.value)} options={TODO_STATUSES} />
 
         {submitError && <ErrorState message={submitError} />}
 

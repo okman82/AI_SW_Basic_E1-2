@@ -6,6 +6,8 @@ import Loading from '../components/Loading'
 import ErrorState from '../components/ErrorState'
 import Button from '../components/Button'
 import StatusBadge from '../components/StatusBadge'
+import Select from '../components/Select'
+import { TODO_STATUSES } from '../lib/constants'
 import './TodoDetail.css'
 
 // "/todos/:id" 라우트 — mission 요구사항의 "라우트 파라미터를 사용하는 상세 조회" 화면.
@@ -14,10 +16,12 @@ export default function TodoDetail() {
   const navigate = useNavigate()
   const { todo, loading, error, refetch } = useTodoDetail(id)
 
-  // 삭제는 조회와 성격이 달라서(한 번만 실행되는 '동작') useTodoDetail에 넣지 않고
+  // 삭제/상태변경은 조회와 성격이 달라서(한 번만 실행되는 '동작') useTodoDetail에 넣지 않고
   // 이 페이지의 로컬 state로 직접 관리한다.
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState(null)
+  const [changingStatus, setChangingStatus] = useState(false)
+  const [statusError, setStatusError] = useState(null)
 
   if (loading) {
     return <Loading message="상세 정보를 불러오는 중..." />
@@ -25,6 +29,29 @@ export default function TodoDetail() {
 
   if (error) {
     return <ErrorState message={error} onRetry={refetch} />
+  }
+
+  async function handleStatusChange(e) {
+    const nextStatus = e.target.value
+    setChangingStatus(true)
+    setStatusError(null)
+
+    // 상태가 바뀌는 바로 그 순간의 현재 시각을 "최종 상태 변경일"로 같이 저장한다.
+    const { error: statusErr } = await supabase
+      .from('todos')
+      .update({ status: nextStatus, status_changed_at: new Date().toISOString() })
+      .eq('id', id)
+
+    setChangingStatus(false)
+
+    if (statusErr) {
+      setStatusError(statusErr.message)
+      return
+    }
+
+    // 로컬에서 직접 값을 뒤집는 대신 refetch()로 "서버에 실제로 저장된 값"을
+    // 다시 가져온다 -> 서버 응답이 곧 진실의 원천(source of truth)이라는 원칙을 지킨다.
+    refetch()
   }
 
   async function handleDelete() {
@@ -51,10 +78,27 @@ export default function TodoDetail() {
     <div className="todo-detail">
       <h1>{todo.title}</h1>
       {todo.description && <p className="todo-detail-desc">{todo.description}</p>}
-      <p>
-        상태: <StatusBadge completed={todo.completed} />
-      </p>
 
+      <p className="todo-detail-meta">
+        작성일자: {new Date(todo.created_at).toLocaleString()}
+      </p>
+      {todo.status_changed_at && (
+        <p className="todo-detail-meta">
+          최종 상태 변경일: {new Date(todo.status_changed_at).toLocaleString()}
+        </p>
+      )}
+
+      <div className="todo-detail-status">
+        <StatusBadge status={todo.status} />
+        <Select
+          value={todo.status}
+          onChange={handleStatusChange}
+          options={TODO_STATUSES}
+        />
+        {changingStatus && <span className="todo-detail-status-pending">변경 중...</span>}
+      </div>
+
+      {statusError && <ErrorState message={statusError} />}
       {deleteError && <ErrorState message={deleteError} />}
 
       <div className="todo-detail-actions">

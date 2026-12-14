@@ -3,6 +3,28 @@
   color: var(--text);
 }
 
+.todo-detail-meta {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.todo-detail-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.todo-detail-status .field {
+  margin-bottom: 0;
+}
+
+.todo-detail-status-pending {
+  font-size: 13px;
+  color: var(--text);
+}
+
 .todo-detail-actions {
   display: flex;
   gap: 10px;

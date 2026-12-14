@@ -3,14 +3,26 @@
   font-size: 12px;
   padding: 2px 8px;
   border-radius: 999px;
+  font-weight: 600;
 }
 
-.status-badge.pending {
+/* 상태 4종류(대기/진행중/보류/완료)를 색으로도 구분한다. */
+.status-badge.status-gray {
+  background: rgba(107, 114, 128, 0.15);
+  color: #6b7280;
+}
+
+.status-badge.status-blue {
   background: var(--accent-bg);
   color: var(--accent);
 }
 
-.status-badge.done {
-  background: var(--border);
-  color: var(--text);
+.status-badge.status-orange {
+  background: rgba(234, 140, 42, 0.15);
+  color: #c9710f;
+}
+
+.status-badge.status-green {
+  background: rgba(34, 153, 84, 0.15);
+  color: #1f8a4c;
 }
