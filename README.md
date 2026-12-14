@@ -184,12 +184,45 @@ npm run build
 
 ---
 
-## 설명 준비 체크리스트 (제출 전 자가 점검용)
+## 설명 준비 (workflow.md §7.2 자가 점검)
 
-workflow.md §7.2 기준, 과제 완료 후 아래 5가지를 스스로 설명할 수 있어야 함:
+### 1. 컴포넌트가 왜 필요하고, 어떤 기준으로 나눴는가
 
-1. React에서 컴포넌트가 필요한 이유와 본인의 컴포넌트 분리 기준
-2. `props`와 `state`의 차이 및 상태 배치 기준(상향/하향 데이터 흐름)
-3. `useEffect`의 실행 시점, 의존성 배열 동작 방식, 데이터 요청과의 관계
-4. 비동기 흐름(로딩/성공/실패/빈 상태)의 React UI 표현 방식
-5. 하나의 기능이 동작할 때 `라우팅 → 컴포넌트 → 상태 → 이벤트 → 렌더링`의 연결 흐름
+같은 UI 패턴의 반복을 막고, 작게 나눠 이해/수정하기 쉽게 하기 위해서다. 분리 기준은 3가지:
+- **라우트 경계**: `pages/`(라우트당 1개) vs `components/`(재사용 UI: `Button`/`Input`/`Card`/`Loading`/`EmptyState`/`ErrorState`/`StatusBadge`/`TodoCard`)
+- **반복 패턴 발견 시 추출**: `TodoCard`와 `TodoDetail`이 똑같이 "완료/진행중" 배지를 써서 `StatusBadge`로 뽑아냄
+- **로직이 같으면 합친다**: 등록/수정 폼 로직이 동일해서 `TodoForm` 하나가 `id` 유무로 모드만 구분
+
+### 2. `props`와 `state`의 차이, 상태를 어디에 뒀는가
+
+- **state**: 컴포넌트가 직접 들고 있는, 바뀔 수 있는 값 (`TodoForm`의 `title`, `useTodos`의 `todos`/`loading`/`error`)
+- **props**: 부모가 자식에게 읽기 전용으로 내려주는 값. 자식은 부모가 준 콜백을 호출해 변경을 "요청"만 함
+
+배치 기준: 값을 책임지는 쪽(상위 컴포넌트)에 둔다. `Input`은 자기 state 없이 `value`/`onChange`만 props로 받는 Controlled Input (하향식), `ErrorState`의 `onRetry`·`TodoCard`의 `onClick`은 자식→부모 이벤트 전달 (상향식).
+
+### 3. `useEffect` 실행 시점·의존성 배열·데이터 요청의 관계
+
+`useEffect(fn, deps)`는 화면에 한 번 그려진 뒤(커밋 이후) 실행되고, `deps`가 "언제 다시 실행할지"를 결정한다.
+- `useTodos`: `fetchTodos`를 `useCallback(.., [])`로 고정 → 처음 마운트 시 1번만 실행
+- `useTodoDetail`: `useCallback(.., [id])` → `id`가 바뀌면(예: `/todos/1`→`/todos/2`) 다시 실행
+
+렌더링 중에 직접 fetch하면 렌더될 때마다 요청이 나가므로, 비동기 같은 부수효과는 반드시 `useEffect` 안에서 처리한다.
+
+### 4. 비동기 흐름(로딩/성공/실패/빈 상태)의 React UI 표현 방식
+
+모든 데이터 훅이 `{ data, loading, error, refetch }`를 통일된 형태로 반환하고, 페이지는 항상 같은 순서로 분기한다:
+```jsx
+if (loading) return <Loading ... />
+if (error) return <ErrorState ... onRetry={refetch} />
+return data.length === 0 ? <EmptyState /> : <실제 목록>
+```
+네 상태 중 항상 정확히 하나만 보이도록 강제하고, 이 패턴을 공통 컴포넌트로 통일해 모든 페이지에서 재사용한다.
+
+### 5. `라우팅 → 컴포넌트 → 상태 → 이벤트 → 렌더링`의 연결 흐름
+
+카드 클릭 → 상세 보기 예시:
+1. **이벤트**: `TodoCard` 클릭 → `onClick`의 `navigate(/todos/${id})` 실행
+2. **라우팅**: URL이 `/todos/42`로 바뀜 → `<Route path="todos/:id">` 매칭
+3. **컴포넌트**: `TodoDetail` 렌더링
+4. **상태**: `useParams()`로 `id` 추출 → `useTodoDetail(id)`가 `loading:true → fetch → todo 저장`
+5. **렌더링**: `loading` 상태에 따라 `<Loading/>` → 실제 데이터로 화면 전환
