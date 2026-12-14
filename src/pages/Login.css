@@ -1,5 +1,9 @@
 .login-page {
-  max-width: 360px;
+  max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 28px 32px;
 }
 
 .login-actions {
@@ -12,4 +16,10 @@
   margin: 0 0 12px;
   font-size: 14px;
   color: var(--ink-soft);
+}
+
+@media (max-width: 640px) {
+  .login-page {
+    padding: 20px;
+  }
 }

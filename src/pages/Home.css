@@ -1,0 +1,47 @@
+.home-lead {
+  color: var(--ink-soft);
+  margin-bottom: 24px;
+}
+
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  max-width: 640px;
+  margin-bottom: 28px;
+}
+
+.home-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--border);
+  border-radius: 3px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.home-stat-count {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.home-stat-label {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.home-stat.status-wait {
+  border-top-color: var(--s-wait);
+}
+.home-stat.status-progress {
+  border-top-color: var(--s-progress);
+}
+.home-stat.status-hold {
+  border-top-color: var(--s-hold);
+}
+.home-stat.status-done {
+  border-top-color: var(--s-done);
+}

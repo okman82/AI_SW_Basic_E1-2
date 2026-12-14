@@ -1,7 +1,10 @@
 /* Card의 기본 패딩 안쪽에 색띠가 들어갈 자리를 만든다. */
 .todo-card {
   position: relative;
-  padding-left: 22px;
+  padding: 20px 20px 20px 26px;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
 }
 
 .todo-card-stripe {
@@ -27,13 +30,34 @@
 }
 
 .todo-card-title {
-  margin: 0 0 6px;
-  font-size: 16px;
+  margin: 0 0 8px;
+  font-size: 19px;
   color: var(--ink);
 }
 
 .todo-card-desc {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 14px;
+  line-height: 1.5;
   color: var(--ink-soft);
+  /* 카드 높이를 일정하게 맞추기 위해 설명이 길면 3줄에서 잘라낸다. */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.todo-card-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.todo-card-date {
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
 }

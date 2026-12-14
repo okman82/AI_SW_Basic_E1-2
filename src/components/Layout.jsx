@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useTheme } from '../context/ThemeContext'
 import './Layout.css'
 
 // 모든 페이지를 감싸는 공통 틀(헤더+네비게이션).
@@ -8,6 +9,7 @@ export default function Layout() {
   // AuthContext(전역 상태)를 구독하는 예시: 로그인 여부에 따라 네비게이션 자체가 달라진다.
   // props로 내려받는 게 아니라, 트리 어디서든 useAuth()만 호출하면 같은 값을 읽는다는 게 핵심.
   const { user } = useAuth()
+  const { theme, toggleTheme } = useTheme()
 
   return (
     <div className="app-shell">
@@ -27,6 +29,9 @@ export default function Layout() {
           ) : (
             <NavLink to="/login">로그인</NavLink>
           )}
+          <button type="button" className="theme-toggle" onClick={toggleTheme}>
+            {theme === 'dark' ? '라이트 모드' : '다크 모드'}
+          </button>
         </nav>
       </header>
 

@@ -1,26 +1,63 @@
 .todo-detail {
-  max-width: 560px;
+  max-width: 640px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 28px 32px;
 }
 
-.todo-detail-desc {
-  margin: 8px 0 16px;
+.todo-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.todo-detail-head h1 {
+  margin: 0;
+}
+
+/* 정보를 문단으로 흩어두지 않고, 라벨(th)과 값(td)이 한 줄로 대응되는 표로 보여준다. */
+.info-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 8px;
+}
+
+.info-table tr {
+  border-bottom: 1px solid var(--border);
+}
+
+.info-table tr:last-child {
+  border-bottom: none;
+}
+
+.info-table th,
+.info-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 12px 0;
+  font-weight: 400;
+}
+
+.info-table th {
+  width: 140px;
   color: var(--ink-soft);
+  font-size: 14px;
+  white-space: nowrap;
 }
 
-.todo-detail-meta {
-  margin: 0 0 4px;
-  font-size: 13px;
-  color: var(--ink-soft);
+.info-table td {
+  color: var(--ink);
 }
 
-.todo-detail-status {
+.todo-detail-status-cell {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 14px 0;
 }
 
-.todo-detail-status .field {
+.todo-detail-status-cell .field {
   margin-bottom: 0;
 }
 
@@ -33,4 +70,33 @@
   display: flex;
   gap: 10px;
   margin-top: 20px;
+}
+
+@media (max-width: 640px) {
+  .todo-detail {
+    padding: 20px;
+  }
+
+  /* 좁은 화면에서는 라벨/값을 한 줄에 억지로 맞추지 않고 위아래로 쌓는다. */
+  .info-table,
+  .info-table tbody,
+  .info-table tr,
+  .info-table th,
+  .info-table td {
+    display: block;
+    width: auto;
+  }
+
+  .info-table tr {
+    padding: 10px 0;
+  }
+
+  .info-table th,
+  .info-table td {
+    padding: 0;
+  }
+
+  .info-table th {
+    margin-bottom: 4px;
+  }
 }

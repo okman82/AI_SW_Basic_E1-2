@@ -31,23 +31,24 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #ece7da;
-    --ink-soft: #a39c87;
-    --paper: #15171b;
-    --surface: #1c1f24;
-    --border: #35373d;
-    --accent: #6b9fe0;
-    --accent-bg: rgba(107, 159, 224, 0.15);
-    --accent-border: rgba(107, 159, 224, 0.45);
-    --danger: #e2816a;
+/* 다크 테마: ThemeContext가 <html data-theme="dark">를 붙이면 적용된다.
+   (이전엔 OS 설정만 따라갔는데, 이제 사용자가 헤더의 토글로 직접 고를 수 있다.) */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #ece7da;
+  --ink-soft: #a39c87;
+  --paper: #15171b;
+  --surface: #1c1f24;
+  --border: #35373d;
+  --accent: #6b9fe0;
+  --accent-bg: rgba(107, 159, 224, 0.15);
+  --accent-border: rgba(107, 159, 224, 0.45);
+  --danger: #e2816a;
 
-    --s-wait: #9c9686;
-    --s-progress: #6b9fe0;
-    --s-hold: #d99a4e;
-    --s-done: #5fae78;
-  }
+  --s-wait: #9c9686;
+  --s-progress: #6b9fe0;
+  --s-hold: #d99a4e;
+  --s-done: #5fae78;
 }
 
 body {

@@ -76,27 +76,37 @@ export default function TodoDetail() {
 
   return (
     <div className="todo-detail">
-      <h1>{todo.title}</h1>
-      {todo.description && <p className="todo-detail-desc">{todo.description}</p>}
-
-      <p className="todo-detail-meta">
-        작성일자: {new Date(todo.created_at).toLocaleString()}
-      </p>
-      {todo.status_changed_at && (
-        <p className="todo-detail-meta">
-          최종 상태 변경일: {new Date(todo.status_changed_at).toLocaleString()}
-        </p>
-      )}
-
-      <div className="todo-detail-status">
+      <div className="todo-detail-head">
+        <h1>{todo.title}</h1>
         <StatusBadge status={todo.status} />
-        <Select
-          value={todo.status}
-          onChange={handleStatusChange}
-          options={TODO_STATUSES}
-        />
-        {changingStatus && <span className="todo-detail-status-pending">변경 중...</span>}
       </div>
+
+      {/* 요청: 흩어진 문단 대신 표(테이블) 구조로 — 항목(라벨)과 값을 한눈에 대응시킨다. */}
+      <table className="info-table">
+        <tbody>
+          <tr>
+            <th scope="row">내용</th>
+            <td>{todo.description || '—'}</td>
+          </tr>
+          <tr>
+            <th scope="row">상태 변경</th>
+            <td>
+              <div className="todo-detail-status-cell">
+                <Select value={todo.status} onChange={handleStatusChange} options={TODO_STATUSES} />
+                {changingStatus && <span className="todo-detail-status-pending">변경 중...</span>}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">작성일자</th>
+            <td>{new Date(todo.created_at).toLocaleString()}</td>
+          </tr>
+          <tr>
+            <th scope="row">최종 상태 변경일</th>
+            <td>{todo.status_changed_at ? new Date(todo.status_changed_at).toLocaleString() : '—'}</td>
+          </tr>
+        </tbody>
+      </table>
 
       {statusError && <ErrorState message={statusError} />}
       {deleteError && <ErrorState message={deleteError} />}

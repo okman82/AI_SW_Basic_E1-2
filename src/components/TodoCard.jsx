@@ -18,7 +18,12 @@ function TodoCard({ todo, onOpen }) {
       <span className={`todo-card-stripe status-${colorKey}`} aria-hidden="true" />
       <h3 className="todo-card-title">{todo.title}</h3>
       {todo.description && <p className="todo-card-desc">{todo.description}</p>}
-      <StatusBadge status={todo.status} />
+      <div className="todo-card-footer">
+        <StatusBadge status={todo.status} />
+        <span className="todo-card-date">
+          {new Date(todo.status_changed_at).toLocaleDateString()} 변경
+        </span>
+      </div>
     </Card>
   )
 }
