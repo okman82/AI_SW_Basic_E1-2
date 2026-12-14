@@ -5,10 +5,41 @@
   margin-bottom: 20px;
 }
 
-.todo-list-summary {
-  margin: -8px 0 16px;
+.todo-list-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.todo-list-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 13px;
-  color: var(--text);
+  color: var(--ink-soft);
+}
+
+.todo-list-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.todo-list-legend-dot.status-wait {
+  background: var(--s-wait);
+}
+.todo-list-legend-dot.status-progress {
+  background: var(--s-progress);
+}
+.todo-list-legend-dot.status-hold {
+  background: var(--s-hold);
+}
+.todo-list-legend-dot.status-done {
+  background: var(--s-done);
 }
 
 .todo-grid {

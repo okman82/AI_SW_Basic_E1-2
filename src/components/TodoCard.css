@@ -1,11 +1,39 @@
+/* Card의 기본 패딩 안쪽에 색띠가 들어갈 자리를 만든다. */
+.todo-card {
+  position: relative;
+  padding-left: 22px;
+}
+
+.todo-card-stripe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+}
+
+/* 색상값은 index.css의 --s-wait 등 한 곳에서만 관리 (StatusBadge와 동일한 소스). */
+.todo-card-stripe.status-wait {
+  background: var(--s-wait);
+}
+.todo-card-stripe.status-progress {
+  background: var(--s-progress);
+}
+.todo-card-stripe.status-hold {
+  background: var(--s-hold);
+}
+.todo-card-stripe.status-done {
+  background: var(--s-done);
+}
+
 .todo-card-title {
   margin: 0 0 6px;
-  font-size: 17px;
-  color: var(--text-h);
+  font-size: 16px;
+  color: var(--ink);
 }
 
 .todo-card-desc {
   margin: 0 0 10px;
   font-size: 14px;
-  color: var(--text);
+  color: var(--ink-soft);
 }

@@ -2,10 +2,11 @@
 // 한 곳에서만 관리해야, 상태 종류가 바뀔 때 여기 한 군데만 고치면 된다.
 export const TODO_STATUSES = ['대기', '진행중', '보류', '완료']
 
-// 상태별 배지 색상 매핑. StatusBadge.css의 클래스 이름과 짝이 맞아야 한다.
+// 상태별 색상 키. StatusBadge.css/TodoCard.css의 ".status-xxx" 클래스 이름과 짝이 맞아야 한다.
+// 실제 색상값은 index.css의 --s-wait/--s-progress/--s-hold/--s-done 한 곳에서만 관리한다.
 export const STATUS_COLORS = {
-  대기: 'gray',
-  진행중: 'blue',
-  보류: 'orange',
-  완료: 'green',
+  대기: 'wait',
+  진행중: 'progress',
+  보류: 'hold',
+  완료: 'done',
 }

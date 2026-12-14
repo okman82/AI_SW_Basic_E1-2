@@ -5,6 +5,6 @@ import { STATUS_COLORS } from '../lib/constants'
 // TodoCard(목록)와 TodoDetail(상세) 양쪽에서 똑같이 써서, "상태 표시 방식"이
 // 페이지마다 따로 생기지 않게 한다 (workflow.md RULE §5-3과 같은 취지).
 export default function StatusBadge({ status }) {
-  const color = STATUS_COLORS[status] ?? 'gray'
+  const color = STATUS_COLORS[status] ?? 'wait'
   return <span className={`status-badge status-${color}`}>{status}</span>
 }

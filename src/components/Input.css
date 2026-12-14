@@ -8,24 +8,29 @@
 
 .field-label {
   font-size: 14px;
-  color: var(--text);
+  color: var(--ink-soft);
 }
 
 .field-input {
   font: inherit;
   padding: 8px 10px;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--text-h);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.field-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .field-input-error {
-  border-color: #d1453b;
+  border-color: var(--danger);
 }
 
 .field-error {
   margin: 0;
   font-size: 13px;
-  color: #d1453b;
+  color: var(--danger);
 }

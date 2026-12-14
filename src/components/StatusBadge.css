@@ -2,27 +2,29 @@
   display: inline-block;
   font-size: 12px;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 3px;
   font-weight: 600;
 }
 
-/* 상태 4종류(대기/진행중/보류/완료)를 색으로도 구분한다. */
-.status-badge.status-gray {
-  background: rgba(107, 114, 128, 0.15);
-  color: #6b7280;
+/* 상태 4종류(대기/진행중/보류/완료)를 색으로도 구분한다. 색상값은 index.css의
+   --s-wait/--s-progress/--s-hold/--s-done 한 곳에서만 관리 — TodoCard의 좌측 색띠와
+   여기 배지가 항상 같은 색을 쓰도록 보장한다. */
+.status-badge.status-wait {
+  background: color-mix(in srgb, var(--s-wait) 18%, transparent);
+  color: var(--s-wait);
 }
 
-.status-badge.status-blue {
-  background: var(--accent-bg);
-  color: var(--accent);
+.status-badge.status-progress {
+  background: color-mix(in srgb, var(--s-progress) 15%, transparent);
+  color: var(--s-progress);
 }
 
-.status-badge.status-orange {
-  background: rgba(234, 140, 42, 0.15);
-  color: #c9710f;
+.status-badge.status-hold {
+  background: color-mix(in srgb, var(--s-hold) 18%, transparent);
+  color: var(--s-hold);
 }
 
-.status-badge.status-green {
-  background: rgba(34, 153, 84, 0.15);
-  color: #1f8a4c;
+.status-badge.status-done {
+  background: color-mix(in srgb, var(--s-done) 15%, transparent);
+  color: var(--s-done);
 }

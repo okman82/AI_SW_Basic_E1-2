@@ -6,7 +6,7 @@ import EmptyState from '../components/EmptyState'
 import ErrorState from '../components/ErrorState'
 import TodoCard from '../components/TodoCard'
 import Button from '../components/Button'
-import { TODO_STATUSES } from '../lib/constants'
+import { STATUS_COLORS, TODO_STATUSES } from '../lib/constants'
 import './TodoList.css'
 
 // "/todos" 라우트 — mission 요구사항의 "목록 조회" 화면.
@@ -51,10 +51,17 @@ export default function TodoList() {
         <Button onClick={() => navigate('/todos/new')}>+ 새 할 일</Button>
       </div>
 
+      {/* 상태 범례: 카드 좌측 색띠/배지와 같은 색을 점으로 보여줘서, 색이 장식이 아니라
+          "이 색 = 이 상태"라는 하나의 일관된 체계임을 알 수 있게 한다. */}
       {todos.length > 0 && (
-        <p className="todo-list-summary">
-          {TODO_STATUSES.map((s) => `${s} ${statusCounts[s]}`).join(' · ')}
-        </p>
+        <ul className="todo-list-legend">
+          {TODO_STATUSES.map((s) => (
+            <li key={s}>
+              <span className={`todo-list-legend-dot status-${STATUS_COLORS[s]}`} aria-hidden="true" />
+              {s} {statusCounts[s]}
+            </li>
+          ))}
+        </ul>
       )}
 
       {todos.length === 0 ? (

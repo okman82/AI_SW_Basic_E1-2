@@ -4,10 +4,10 @@
   align-items: center;
   gap: 12px;
   padding: 40px 0;
-  color: var(--text);
+  color: var(--ink-soft);
   text-align: center;
 }
 
 .state-message-error p {
-  color: #d1453b;
+  color: var(--danger);
 }

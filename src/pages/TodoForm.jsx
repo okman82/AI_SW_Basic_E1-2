@@ -88,7 +88,7 @@ export default function TodoForm() {
   }
 
   return (
-    <div>
+    <div className="todo-form-page">
       <h1>{isEditMode ? '할 일 수정' : '할 일 등록'}</h1>
 
       <form onSubmit={handleSubmit} noValidate>

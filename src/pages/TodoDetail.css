@@ -1,12 +1,16 @@
+.todo-detail {
+  max-width: 560px;
+}
+
 .todo-detail-desc {
   margin: 8px 0 16px;
-  color: var(--text);
+  color: var(--ink-soft);
 }
 
 .todo-detail-meta {
   margin: 0 0 4px;
   font-size: 13px;
-  color: var(--text);
+  color: var(--ink-soft);
 }
 
 .todo-detail-status {
@@ -22,7 +26,7 @@
 
 .todo-detail-status-pending {
   font-size: 13px;
-  color: var(--text);
+  color: var(--ink-soft);
 }
 
 .todo-detail-actions {

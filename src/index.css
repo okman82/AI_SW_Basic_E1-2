@@ -1,52 +1,52 @@
+/* 디자인 컨셉: "할 일 카드함" — 종이 카드 위에 상태를 색으로 구분해 올려두는 느낌.
+   어두운 배경+보라색 포인트(생성형 UI에서 흔한 기본값)를 피하고,
+   따뜻한 종이색 바탕 + 잉크색 포인트로 "직접 고른 색"임을 분명히 했다. */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --ink: #20242c; /* 본문/제목 글자색 */
+  --ink-soft: #6e6757; /* 보조 텍스트 (라벨, 설명) */
+  --paper: #f6f3eb; /* 페이지 배경 (종이) */
+  --surface: #fffdf7; /* 카드 등 "종이 위에 올라간" 표면 */
+  --border: #ddd5c0; /* 괘선(종이에 그은 선) 색 */
+  --accent: #2b5ba8; /* 포인트 색 — 잉크 블루 */
+  --accent-bg: rgba(43, 91, 168, 0.1);
+  --accent-border: rgba(43, 91, 168, 0.45);
+  --danger: #b3452f; /* 삭제/에러 — 봉인용 붉은 인주색 */
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  /* 할 일 상태 4단계를 나타내는 색. 장식이 아니라 "지금 이게 무슨 상태인지"를
+     카드 좌측 색띠/배지/드롭다운에서 전부 같은 색으로 일관되게 쓴다. */
+  --s-wait: #8c8673;
+  --s-progress: #2b5ba8;
+  --s-hold: #b8762a;
+  --s-done: #3f7d52;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
+  --sans: 'IBM Plex Sans KR', 'IBM Plex Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  font: 16px/1.6 var(--sans);
   color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
+  color: var(--ink);
+  background: var(--paper);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+    --ink: #ece7da;
+    --ink-soft: #a39c87;
+    --paper: #15171b;
+    --surface: #1c1f24;
+    --border: #35373d;
+    --accent: #6b9fe0;
+    --accent-bg: rgba(107, 159, 224, 0.15);
+    --accent-border: rgba(107, 159, 224, 0.45);
+    --danger: #e2816a;
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+    --s-wait: #9c9686;
+    --s-progress: #6b9fe0;
+    --s-hold: #d99a4e;
+    --s-done: #5fae78;
   }
 }
 
@@ -55,57 +55,30 @@ body {
 }
 
 #root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
 }
 
 h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+h2,
+h3 {
+  font-family: var(--sans);
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 8px;
 }
 
 h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+  font-size: 26px;
+  letter-spacing: -0.2px;
 }
 h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+  font-size: 20px;
+}
+h3 {
+  font-size: 16px;
 }
 p {
   margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
 }

@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import Card from './Card'
 import StatusBadge from './StatusBadge'
+import { STATUS_COLORS } from '../lib/constants'
 import './TodoCard.css'
 
 // 도메인 전용 재사용 컴포넌트: 하나의 todo 데이터를 카드 형태로 보여준다.
@@ -9,8 +10,12 @@ import './TodoCard.css'
 //
 // onOpen(id)를 받아서 내부에서 호출한다(onClick을 그대로 받지 않는 이유는 아래 memo 설명 참고).
 function TodoCard({ todo, onOpen }) {
+  const colorKey = STATUS_COLORS[todo.status] ?? 'wait'
+
   return (
-    <Card onClick={() => onOpen(todo.id)}>
+    <Card onClick={() => onOpen(todo.id)} className="todo-card">
+      {/* 카드 좌측의 색띠 — 목록을 쭉 훑을 때 색만으로도 상태를 구분할 수 있게 한다. */}
+      <span className={`todo-card-stripe status-${colorKey}`} aria-hidden="true" />
       <h3 className="todo-card-title">{todo.title}</h3>
       {todo.description && <p className="todo-card-desc">{todo.description}</p>}
       <StatusBadge status={todo.status} />
