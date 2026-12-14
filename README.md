@@ -38,12 +38,19 @@ create table todos (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   description text,
-  completed boolean not null default false,
+  status text not null default '대기',
+  status_changed_at timestamptz not null default now(),
   created_at timestamptz not null default now()
 );
 
+alter table todos
+  add constraint todos_status_check check (status in ('대기', '진행중', '보류', '완료'));
+
 alter table todos disable row level security;
 ```
+
+> `status`는 처음엔 `completed boolean`이었다가, 상태를 4단계(대기/진행중/보류/완료)로 세분화하면서
+> `status text` + `status_changed_at timestamptz`로 교체했다 (작업 기록 13번 참고).
 
 로컬 개발 서버 실행:
 
@@ -173,13 +180,33 @@ npm run build
 - **이슈 2 — 직접 URL 접근 시 404:** `/todos`처럼 클라이언트 라우트를 새로고침하거나 직접 입력하면 Vercel의 정적 서버가 "그런 파일 없음"으로 404를 반환함(SPA 라우팅을 서버가 모름). **해결:** `vercel.json`에 `rewrites: [{ source: "/(.*)", destination: "/index.html" }]` 추가 → 모든 경로를 index.html로 보내 React Router가 처리하게 함.
 - **Claude가 배포된 프로덕션 URL(`https://todocodyssey.vercel.app`)에서 전체 기능 재검증**: 홈/목록/상세/등록/수정/삭제/NotFound 전부 정상 동작 확인 (workflow.md RULE §2 "배포 환경 기능 누락 금지" 충족).
 
+### 2026-12-14 — 13. StatusBadge 추출 (재사용 컴포넌트 8개 요건 충족)
+
+- `TodoCard`와 `TodoDetail`이 각자 따로 "완료/진행중" 배지 마크업을 들고 있던 것을 발견 → `StatusBadge` 컴포넌트로 추출해 양쪽에서 재사용.
+- 중복 제거가 목적이었지만, 동시에 재사용 컴포넌트 수가 7개→8개가 되어 §4.2 "최소 8개 이상" 요건도 충족.
+
+### 2026-12-14 — 14. §7.2 설명 준비 Q&A 작성
+
+- 제출/발표 전 자가 점검용으로, §7.2의 5가지 질문(컴포넌트 분리 기준/props·state/useEffect/비동기 UI/라우팅-상태-렌더링 흐름)에 대해 실제 코드를 근거로 한 답변을 README에 정리.
+
+### 2026-12-14 — 15. 할 일 상태를 4단계로 확장 (대기/진행중/보류/완료) + 최종 상태 변경일
+
+- 처음엔 "동료평가"라는 두 번째 엔티티까지 요청받았으나, workflow.md RULE §5-4의 "단일 핵심 데이터 CRUD" 제약과 충돌할 수 있어 먼저 확인 → 사용자가 동료평가는 빼기로 결정, "할일" 쪽 확장만 진행.
+- DB: `completed boolean` → `status text`(체크 제약으로 4값만 허용) + `status_changed_at timestamptz`로 교체 (사용자가 Supabase SQL Editor에서 직접 마이그레이션 실행).
+- `src/lib/constants.js` 신설 — `TODO_STATUSES`/`STATUS_COLORS`를 한 곳에서 관리해 `StatusBadge`/`TodoForm`/`TodoDetail`이 같은 값을 공유.
+- 9번째 재사용 컴포넌트 `Select` 추가 (Input과 동일한 Controlled 패턴, `.field` 스타일 공유).
+- `TodoDetail`에 상태를 바로 바꿀 수 있는 드롭다운 추가 — 바뀌는 즉시 `status_changed_at`을 현재 시각으로 같이 갱신하고 `refetch()`로 서버 값을 다시 읽어온다.
+- `TodoForm`은 등록 시 기본값 `'대기'`로 상태를 같이 저장하고, 수정 시에는 **상태가 실제로 바뀐 경우에만** `status_changed_at`을 갱신 (안 바뀌었으면 그 필드를 payload에서 아예 빼서 기존 값을 보존).
+- 로컬 브라우저로 등록(상태 직접 선택)→수정(상태 유지 시 변경일 불변 확인)→상태 드롭다운 변경(배지/변경일 즉시 갱신) 전부 검증 후 커밋·push.
+
 ### 현재 상태 (최신) — 필수 요구사항 구현 완료
 
-- **0~9단계 전부 완료.** workflow.md §4 필수 기능 요구사항 전체 구현 및 배포 검증 완료.
-- 재사용 컴포넌트 7개: `Button`, `Input`, `Card`, `Loading`, `EmptyState`, `ErrorState`, `TodoCard` (모두 prop에 따라 표시/동작이 달라짐 — §4.2 요건 충족. 최소 8개 요건은 페이지 레벨 조합(TodoForm 등)까지 포함하면 사실상 더 많은 조각으로 분리되어 있으나, 순수 "범용 재사용 컴포넌트" 기준으로는 7개이므로 필요 시 추가 분리 여지 있음).
+- **0~9단계 전부 완료 + 상태 모델 확장.** workflow.md §4 필수 기능 요구사항 전체 구현 및 배포 검증 완료.
+- 재사용 컴포넌트 9개: `Button`, `Input`, `Select`, `Card`, `Loading`, `EmptyState`, `ErrorState`, `TodoCard`, `StatusBadge` (모두 prop에 따라 표시/동작이 달라짐 — §4.2 "최소 8개" 요건 충족).
 - 커스텀 훅 2개: `useTodos()`, `useTodoDetail(id)`.
 - 라우트 7개(`/`, `/login`, `/todos`, `/todos/new`, `/todos/:id`, `/todos/:id/edit`, `/profile`) + NotFound.
-- 다음은 보너스 과제(전역 상태/성능 최적화/인증) 적용 여부 결정, 그리고 제출 전 §7.2 "설명 준비" 5가지 질문 셀프 점검.
+- 할 일 필드: 제목, 내용, 상태(대기/진행중/보류/완료), 작성일자, 최종 상태 변경일.
+- 다음은 보너스 과제(전역 상태/성능 최적화/인증) 적용 여부 결정, 그리고 최신 코드 기준으로 배포 환경 재검증.
 - 이 README의 "작업 기록" 섹션은 이후 모든 단계가 끝날 때마다 계속 이어서 기록합니다.
 
 ---
@@ -189,8 +216,8 @@ npm run build
 ### 1. 컴포넌트가 왜 필요하고, 어떤 기준으로 나눴는가
 
 같은 UI 패턴의 반복을 막고, 작게 나눠 이해/수정하기 쉽게 하기 위해서다. 분리 기준은 3가지:
-- **라우트 경계**: `pages/`(라우트당 1개) vs `components/`(재사용 UI: `Button`/`Input`/`Card`/`Loading`/`EmptyState`/`ErrorState`/`StatusBadge`/`TodoCard`)
-- **반복 패턴 발견 시 추출**: `TodoCard`와 `TodoDetail`이 똑같이 "완료/진행중" 배지를 써서 `StatusBadge`로 뽑아냄
+- **라우트 경계**: `pages/`(라우트당 1개) vs `components/`(재사용 UI: `Button`/`Input`/`Select`/`Card`/`Loading`/`EmptyState`/`ErrorState`/`StatusBadge`/`TodoCard`)
+- **반복 패턴 발견 시 추출**: `TodoCard`와 `TodoDetail`이 똑같이 상태 배지(대기/진행중/보류/완료)를 써서 `StatusBadge`로 뽑아냄
 - **로직이 같으면 합친다**: 등록/수정 폼 로직이 동일해서 `TodoForm` 하나가 `id` 유무로 모드만 구분
 
 ### 2. `props`와 `state`의 차이, 상태를 어디에 뒀는가
