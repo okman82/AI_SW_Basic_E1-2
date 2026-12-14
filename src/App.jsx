@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
+import ProtectedRoute from './components/ProtectedRoute'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import TodoList from './pages/TodoList'
@@ -27,7 +28,15 @@ function App() {
         <Route path="todos/:id" element={<TodoDetail />} />
         {/* 등록(todos/new)과 같은 TodoForm 컴포넌트를 재사용 -> :id 유무로 등록/수정 모드를 구분한다 */}
         <Route path="todos/:id/edit" element={<TodoForm />} />
-        <Route path="profile" element={<Profile />} />
+        {/* 보너스 §6-3 보호 라우트: 로그인하지 않으면 /login으로 리다이렉트된다. */}
+        <Route
+          path="profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
         {/* "*"은 위 어떤 경로와도 매칭되지 않을 때 걸리는 와일드카드. 반드시 맨 마지막에 둔다. */}
         <Route path="*" element={<NotFound />} />
       </Route>

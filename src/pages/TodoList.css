@@ -5,6 +5,12 @@
   margin-bottom: 20px;
 }
 
+.todo-list-summary {
+  margin: -8px 0 16px;
+  font-size: 13px;
+  color: var(--text);
+}
+
 .todo-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

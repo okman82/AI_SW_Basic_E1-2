@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import Card from './Card'
 import StatusBadge from './StatusBadge'
 import './TodoCard.css'
@@ -5,12 +6,20 @@ import './TodoCard.css'
 // 도메인 전용 재사용 컴포넌트: 하나의 todo 데이터를 카드 형태로 보여준다.
 // Card(범용 컨테이너) + StatusBadge(상태 표시) 위에 todo 데이터를 조합한다
 // -> 컴포넌트 합성(composition). todo prop 하나로 제목/설명/완료여부가 전부 달라진다.
-export default function TodoCard({ todo, onClick }) {
+//
+// onOpen(id)를 받아서 내부에서 호출한다(onClick을 그대로 받지 않는 이유는 아래 memo 설명 참고).
+function TodoCard({ todo, onOpen }) {
   return (
-    <Card onClick={onClick}>
+    <Card onClick={() => onOpen(todo.id)}>
       <h3 className="todo-card-title">{todo.title}</h3>
       {todo.description && <p className="todo-card-desc">{todo.description}</p>}
       <StatusBadge status={todo.status} />
     </Card>
   )
 }
+
+// 보너스 §6-2 "성능 최적화": 목록이 길어질수록, todos 중 하나만 바뀌어도 나머지
+// 카드까지 전부 다시 그려지는 건 낭비다. React.memo는 "props가 똑같으면 다시 그리지
+// 않는다"를 보장해준다 — 단, todo/onOpen 두 prop이 리렌더링마다 새로 만들어지지
+// 않아야 효과가 있다(onOpen을 TodoList에서 useCallback으로 고정하는 이유).
+export default memo(TodoCard)

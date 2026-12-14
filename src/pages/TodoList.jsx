@@ -1,3 +1,4 @@
+import { useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTodos } from '../hooks/useTodos'
 import Loading from '../components/Loading'
@@ -5,6 +6,7 @@ import EmptyState from '../components/EmptyState'
 import ErrorState from '../components/ErrorState'
 import TodoCard from '../components/TodoCard'
 import Button from '../components/Button'
+import { TODO_STATUSES } from '../lib/constants'
 import './TodoList.css'
 
 // "/todos" 라우트 — mission 요구사항의 "목록 조회" 화면.
@@ -12,6 +14,22 @@ import './TodoList.css'
 export default function TodoList() {
   const { todos, loading, error, refetch } = useTodos()
   const navigate = useNavigate()
+
+  // 보너스 §6-2: navigate 자체가 리렌더링마다 바뀌지 않는 안정적인 함수이므로,
+  // useCallback으로 감싼 handleOpen도 todos가 바뀌지 않는 한 항상 같은 함수를 가리킨다.
+  // -> TodoCard(React.memo)에 전달되는 onOpen prop의 identity가 유지되어 불필요한
+  //    리렌더링을 막을 수 있다.
+  const handleOpen = useCallback((id) => navigate(`/todos/${id}`), [navigate])
+
+  // 보너스 §6-2: 상태별 개수는 todos가 바뀔 때만 다시 계산하면 되는 값이다.
+  // useMemo가 없으면 TodoList가 리렌더링될 때마다(상태와 무관하게) 매번 다시 세게 된다.
+  const statusCounts = useMemo(() => {
+    const counts = Object.fromEntries(TODO_STATUSES.map((s) => [s, 0]))
+    for (const todo of todos) {
+      counts[todo.status] = (counts[todo.status] ?? 0) + 1
+    }
+    return counts
+  }, [todos])
 
   // 상태에 따라 분기 렌더링: loading -> error -> (빈 목록 | 실제 목록) 순서로 확인한다.
   // 이 3단 분기가 workflow.md §4.4가 요구하는 "로딩/빈 상태/에러 처리 포함 목록 렌더링"이다.
@@ -33,17 +51,19 @@ export default function TodoList() {
         <Button onClick={() => navigate('/todos/new')}>+ 새 할 일</Button>
       </div>
 
+      {todos.length > 0 && (
+        <p className="todo-list-summary">
+          {TODO_STATUSES.map((s) => `${s} ${statusCounts[s]}`).join(' · ')}
+        </p>
+      )}
+
       {todos.length === 0 ? (
         <EmptyState message="등록된 할 일이 없습니다." />
       ) : (
         <div className="todo-grid">
           {todos.map((todo) => (
             // key: React가 리스트의 각 항목을 구분하는 고유 식별자. id를 쓴다.
-            <TodoCard
-              key={todo.id}
-              todo={todo}
-              onClick={() => navigate(`/todos/${todo.id}`)}
-            />
+            <TodoCard key={todo.id} todo={todo} onOpen={handleOpen} />
           ))}
         </div>
       )}

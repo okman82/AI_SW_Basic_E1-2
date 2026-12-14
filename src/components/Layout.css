@@ -39,6 +39,11 @@
   font-weight: 600;
 }
 
+.app-nav-user {
+  font-size: 14px;
+  color: var(--text);
+}
+
 .app-main {
   flex: 1;
   padding: 24px;
