@@ -1,0 +1,151 @@
+# 미션 1-2: React 기반 SPA 웹 서비스 (할 일 관리 + Supabase)
+
+> 코디세이 AI/SW 도구학습 미션 1-2 과제 저장소.
+> 작업 지시서는 [workflow.md](workflow.md) 참고.
+
+## 프로젝트 개요
+
+| 항목 | 내용 |
+| :--- | :--- |
+| 서비스 주제 | 할 일(Todo) 관리 — 단일 핵심 데이터 CRUD |
+| 프레임워크 | React 18+ (Vite) |
+| 라우팅 | React Router |
+| 백엔드(BaaS) | Supabase |
+| 언어 | JavaScript |
+| 스타일링 | 미정 (순수 CSS로 시작 예정) |
+
+> 현재 구현이 진행 중인 단계입니다. 실제 "로컬 설치/실행 명령어"는 기본 코드 구현이 끝나는 대로 이 섹션에 채웁니다.
+
+## 설치 및 실행 (진행 중 — 추후 확정)
+
+```powershell
+npm install
+npm run dev
+```
+
+Supabase 연동을 위해 프로젝트 루트에 `.env` 파일이 필요합니다. `.env.example`을 참고해 본인의 Supabase 프로젝트 값으로 채우세요.
+
+```
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_ANON_KEY=...
+```
+
+---
+
+## 작업 기록 (Work Log)
+
+> 이 섹션은 진행 과정에서 있었던 모든 결정, 이슈, 해결 방법을 시간 순으로 누적 기록합니다. 매 작업 단계가 끝날 때마다 이어서 추가됩니다.
+
+### 2026-12-13 — 1. 요구사항 분석 (PDF ↔ workflow.md 대조)
+
+- 첨부된 미션 PDF(`미션1-2 - AI_SW 도구학습 (AI_SW Basic).pdf`)와 기존 `workflow.md`를 한 줄씩 대조 검토.
+- **결론:** 라우팅/컴포넌트/상태관리/CRUD/폼 UX/이벤트-렌더링/배포/보너스/체크리스트 등 핵심 기능 요구사항은 전부 1:1로 정확히 반영되어 있었고, 치명적 누락은 없었음.
+- **발견된 사소한 보완점 3가지:**
+  1. "React 프로젝트로 시작한다"는 PDF의 명시적 초기 설정 항목이 workflow.md엔 암시만 되어 있고 별도 작업 항목으로 없었음.
+  2. PDF 미션소개의 "평가는 백엔드 구현이 아니라 React 구조/데이터 흐름 완성도 중심" 이라는 강조가 workflow.md ROLE 섹션에 약하게만 반영됨.
+  3. 서비스 주제·BaaS 선택이 실제로는 "작업 착수 전 먼저 확정해야 할 결정사항"인데, 단순 기술스택 표의 옵션 나열로만 존재함.
+- **조치:** 위 3가지를 `workflow.md`에 반영 — ROLE 섹션에 "평가 관점" 문단과 "0단계. 착수 전 확정 사항" 추가, 아키텍처 섹션에 "3.0. 프로젝트 초기화" 절차 추가.
+
+### 2026-12-13 — 2. 서비스 주제 / BaaS 결정
+
+- 스캐폴딩에 앞서 기존에 만들어둔 다른 세션/프로젝트 중 재사용할 만한 것이 있는지 점검.
+- `C:\Users\ogasa\Desktop\클로드\감사일기정원` (MindGarden/마음화원) 프로젝트가 **React 19 + Vite + TypeScript + react-router-dom + Firebase(Firestore)** 스택을 사용 중인 것을 확인 — 스택 자체는 미션 요구사항과 겹침.
+- 다만 해당 프로젝트는 Capacitor 안드로이드 빌드, PWA, Three.js 3D 뷰, 백그라운드 함수까지 포함된 **실제 프로덕션 앱**으로, 미션 RULE(§5)의 "단일 핵심 데이터 CRUD로 범위 제한", "UI 완성도보다 구조 학습 우선"과 정면으로 배치됨 → **그대로 재사용하지 않기로 결정.**
+- **최종 결정:** 서비스 주제 = **할 일(Todo) 관리**, 백엔드 = **Supabase**.
+
+### 2026-12-13 — 3. 프로젝트 스캐폴딩
+
+- `npm create vite@latest . --template react` 실행.
+- **이슈:** 폴더 안에 이미 `workflow.md`가 있는 상태(비어있지 않은 디렉터리)라, 비대화형(non-TTY) 환경에서 `create-vite`가 삭제 여부를 묻는 프롬프트에 응답받지 못하고 `Operation cancelled`로 자동 취소됨.
+- **원인 파악:** `create-vite`는 대상 폴더가 비어있지 않으면 기본적으로 삭제 확인을 받으려 하고, 비대화형에서는 `--overwrite` 플래그 없이는 진행하지 않음. 그런데 `--overwrite`는 **기존 파일을 전부 삭제**하므로 그대로 쓰면 `workflow.md`가 날아갈 위험이 있었음.
+- **해결:** `workflow.md`를 상위 폴더로 임시 백업 → `npx create-vite@latest . --template react --no-interactive --overwrite --no-eslint`로 스캐폴딩 → 완료 후 `workflow.md`를 다시 복원.
+- `npm install`로 기본 의존성 설치, 이어서 `react-router-dom`, `@supabase/supabase-js` 추가 설치 완료.
+- **이슈:** Vite 기본 템플릿의 `.gitignore`에는 `.env`가 포함되어 있지 않음(`*.local`만 제외) — 미션 RULE(§5-1, API Key 등 민감정보의 GitHub 푸시 절대 금지)을 지키려면 반드시 직접 추가해야 함을 확인.
+- **해결:** `.gitignore`에 `.env`, `.env.*` (단, `.env.example`은 예외 허용) 규칙을 직접 추가.
+
+### 2026-12-13 — 4. 진행 방식 전환 (자동 생성 → 단계별 직접 구현)
+
+- 스캐폴딩 직후 Claude가 `src/lib/supabaseClient.js`, `.env.example`, `src/components/Button.jsx`, `src/components/Input.jsx`를 자동으로 작성하기 시작함.
+- 사용자 피드백: "너가 해주는거 말고 처음부터 스텝바이스텝으로" — 코드를 Claude가 대신 작성하는 방식이 아니라, **학습자 본인이 직접 작성**하는 방식을 원함.
+- **조치:** 위에서 자동 생성된 파일들(`Button.jsx`, `Input.jsx`, `supabaseClient.js`, `.env.example`)을 전부 삭제. Vite 스캐폴딩과 패키지 설치(순수 툴링 작업)는 학습 콘텐츠가 아니므로 그대로 유지.
+- **이후 진행 원칙:** Claude는 매 단계마다 **개념 설명만 담당**(왜 필요한지, 무엇을 해야 하는지), **코드는 사용자가 직접 작성**하고 Claude는 리뷰어 역할만 수행.
+- 전체 구현 로드맵을 0~9단계로 수립:
+  0. Supabase 프로젝트 생성 + `todos` 테이블 + `.env` 설정
+  1. 폴더 구조 설계 (`pages` / `components` / `hooks` / `lib`)
+  2. 라우터 설정 (최소 6라우트 + NotFound)
+  3. 공통 레이아웃 (Header/Nav)
+  4. 공통 UI 컴포넌트 (Loading/EmptyState/ErrorState/Button/Input 등)
+  5. Supabase 연동 + `useTodos` 커스텀 훅 (목록 조회)
+  6. 상세 조회 (`useTodoDetail`)
+  7. 등록/수정 폼 + 유효성 검증
+  8. 삭제 기능
+  9. 배포(Vercel/Netlify) + README 최종 정리
+
+### 2026-12-14 — 5. 0~2단계 진행
+
+- **0단계 완료:** Supabase 프로젝트 생성, `todos` 테이블(`id`/`title`/`description`/`completed`/`created_at`) SQL 실행, `.env`에 Project(API) URL·anon key 설정 완료. (참고: Supabase 대시보드가 최근 개편되어 "Project URL" 라벨이 "API URL"로, Settings 메뉴가 "Data API"/"API Keys"로 분리되어 있었음 — 같은 값임을 확인.)
+- **1단계 완료:** `src/pages`, `src/components`, `src/hooks`, `src/lib` 폴더 구조 생성.
+- **2단계 완료:** React Router 설정.
+  - 페이지 7개 생성: `Home`, `Login`, `TodoList`, `TodoDetail`, `TodoForm`, `Profile`, `NotFound` (전부 현재는 자리표시자 상태, 실데이터 연결은 5~8단계에서 진행)
+  - `App.jsx`에 라우트 테이블 구성: `/`, `/login`, `/todos`, `/todos/new`, `/todos/:id`, `/profile`, `*`(NotFound) — **6개 라우트 + NotFound**로 §4.1 요구사항(최소 5개, 목록/상세 포함) 충족
+  - `main.jsx`에 `BrowserRouter` 적용
+  - `npm run build`로 컴파일 에러 없음 확인, `npm run dev`로 브라우저에서 5개 주소(`/`, `/todos`, `/todos/123`, `/todos/new`, 존재하지 않는 주소) 직접 접속해 라우팅 동작 확인 완료
+- **진행 방식 재조정:** 직전에 "코드는 사용자가 직접 작성" 원칙을 세웠으나, 2단계부터 사용자가 "코드도 작성해줘, 제공해준뒤에 설명해줘"로 요청 — 이후부터는 **Claude가 코드를 먼저 작성하고, 그 다음 개념을 설명하는 방식**으로 전환.
+- **사용자 요청으로 코드 주석 추가:** 지금까지 작성된 모든 파일(`main.jsx`, `App.jsx`, `pages/*.jsx`)에 "왜 이렇게 했는지"를 설명하는 주석을 추가. **이후 모든 단계에서도 요청 없이 기본적으로 주석을 달아 작성**하기로 함.
+
+### 2026-12-14 — 6. 3단계 진행 (공통 레이아웃)
+
+- `src/components/Layout.jsx` 생성: Header + `NavLink` 네비게이션(홈/할 일/프로필/로그인) + `<Outlet />`.
+- `App.jsx`를 **중첩 라우트** 구조로 변경 — `Layout`을 부모 라우트로 두고, 기존 6개 라우트(+NotFound)를 전부 자식 라우트로 이동. 이제 모든 페이지가 공통 Header/Nav를 공유함 (workflow.md §3 "공통 레이아웃" 요구사항 충족).
+- `src/components/Layout.css` 작성 — `NavLink`의 `active` 클래스를 이용해 현재 위치를 표시 (URL 상태 변경 → 렌더링 변화의 한 사례, §4.6).
+- Vite 기본 템플릿에서 더 이상 쓰지 않는 파일 정리: `src/App.css`, `src/assets/*`(hero.png, react.svg, vite.svg), `public/icons.svg` 삭제.
+- `npm run build` 통과, `npm run dev`로 네비게이션 클릭 시 active 표시 및 페이지 전환 동작 확인 완료.
+
+### 2026-12-14 — 7. 4단계 진행 (공통 UI 컴포넌트)
+
+- `src/components/`에 재사용 컴포넌트 6개 작성: `Loading`, `EmptyState`, `ErrorState`, `Button`, `Input`, `Card` (+ 각 전용 CSS).
+- 전부 prop에 따라 표시/동작이 달라지도록 설계 (§4.2 "prop 없는 정적 컴포넌트는 카운트 제외" 규칙 대응).
+- Vite 기본 템플릿 잔재 정리: `src/App.css`, `src/assets/*`, `public/icons.svg` 삭제 (더 이상 참조되지 않는 죽은 파일).
+- 아직 어디서도 사용되지 않아 화면상 변화는 없음 (5단계부터 실제로 쓰임).
+
+### 2026-12-14 — 8. 5단계 진행 (Supabase 연동 + `useTodos`, 목록 조회)
+
+- `src/lib/supabaseClient.js`: `import.meta.env.VITE_*`로 Supabase 클라이언트 생성.
+- `src/hooks/useTodos.js`: 목록 조회 커스텀 훅 (loading/error/data 상태 + `refetch`).
+- `src/components/TodoCard.jsx` 추가 (7번째 재사용 컴포넌트, `Card` 위에 todo 데이터 합성).
+- `TodoList.jsx`를 실제 데이터에 연결 — 로딩/에러/빈 상태/카드 그리드 3단 분기 렌더링.
+- **Claude가 브라우저로 직접 접속해 end-to-end 검증**: 콘솔에서 Supabase 쿼리 직접 실행해 연결 확인(`{ok:true, rows:0}`), `/todos` 접속 시 EmptyState 정상 표시 확인.
+
+### 2026-12-14 — 9. 6단계 진행 (상세 조회 `useTodoDetail`) + RLS 이슈 발견/해결
+
+- `src/hooks/useTodoDetail.js`: `id`를 인자로 받는 상세 조회 훅. `useCallback(fn, [id])`로 id 변경 시 재조회되도록 구성.
+- `TodoDetail.jsx`를 실제 데이터에 연결.
+- **이슈 발견:** 검증을 위해 브라우저 콘솔에서 직접 `INSERT`를 테스트하자 `new row violates row-level security policy for table "todos"` 에러 발생. 0단계에서 "SELECT가 되면 RLS가 꺼진 것"이라 안내했으나, 실제로는 **SELECT만 허용되고 INSERT/UPDATE/DELETE는 기본 정책에 막혀 있는 상태**였음 (Supabase가 테이블 생성 시 자동으로 걸어준 것으로 추정). 이대로면 7·8단계(등록/수정/삭제)가 전부 막히는 상황.
+- **해결:** workflow.md §1 "평가 관점"(RLS 등 백엔드 고급 기능에 시간 쏟지 않음)에 맞춰, SQL Editor에서 `alter table todos disable row level security;` 실행해 RLS 비활성화. 사용자가 직접 실행 후 Claude가 콘솔에서 INSERT 재테스트로 해결 확인.
+- **추가 다듬기:** `.single()`로 상세 조회 시 결과 0건이면 Supabase가 `PGRST116` 코드와 함께 "Cannot coerce the result to a single JSON object"라는 개발자용 메시지를 주는데, 이를 `useTodoDetail`에서 분기 처리해 "해당 할 일을 찾을 수 없습니다."로 사용자 친화적으로 변경.
+- **Claude가 브라우저로 직접 검증**: 목록 카드 클릭 → 실제 상세 데이터 표시 확인, 존재하지 않는 id 접속 → 다듬어진 에러 메시지 표시 확인.
+
+### 2026-12-14 — 10. 7단계 진행 (등록/수정 폼 + 유효성 검증)
+
+- `TodoForm.jsx` 하나로 등록(`/todos/new`)과 수정(`/todos/:id/edit`)을 겸용 처리 — `useParams()`의 `id` 유무로 모드 판별.
+- `useTodoDetail(id)`를 수정 모드의 "기존 값 불러오기"에 재사용. 이를 위해 훅 내부에 `if (!id) { setLoading(false); return }` 가드 추가 (등록 모드에서 `id`가 없을 때 안전하게 동작하도록).
+- 제목/내용 둘 다 필수값 검증(`.trim()` 공백 방지), 필드별 에러 메시지, 제출 중 버튼 비활성화("저장 중...") 구현.
+- `App.jsx`에 `todos/:id/edit` 라우트 추가, `TodoDetail.jsx`에 "수정" 버튼 추가.
+- **Claude가 브라우저로 전체 흐름 검증**: 빈 값 제출 차단 → 값 입력 후 등록 성공·상세 이동 → 수정 버튼 클릭 시 기존 값 prefill 확인 → 수정 후 저장 시 상세 페이지에 반영 확인. 전부 정상 동작.
+
+### 현재 상태 (최신)
+
+- **8단계(삭제 기능) 착수 전.** 0~7단계 완료.
+- 이 README의 "작업 기록" 섹션은 이후 모든 단계가 끝날 때마다 계속 이어서 기록합니다.
+
+---
+
+## 설명 준비 체크리스트 (제출 전 자가 점검용)
+
+workflow.md §7.2 기준, 과제 완료 후 아래 5가지를 스스로 설명할 수 있어야 함:
+
+1. React에서 컴포넌트가 필요한 이유와 본인의 컴포넌트 분리 기준
+2. `props`와 `state`의 차이 및 상태 배치 기준(상향/하향 데이터 흐름)
+3. `useEffect`의 실행 시점, 의존성 배열 동작 방식, 데이터 요청과의 관계
+4. 비동기 흐름(로딩/성공/실패/빈 상태)의 React UI 표현 방식
+5. 하나의 기능이 동작할 때 `라우팅 → 컴포넌트 → 상태 → 이벤트 → 렌더링`의 연결 흐름

@@ -1,0 +1,10 @@
+.todo-detail-desc {
+  margin: 8px 0 16px;
+  color: var(--text);
+}
+
+.todo-detail-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}

@@ -1,0 +1,31 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+.field-label {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.field-input {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+.field-input-error {
+  border-color: #d1453b;
+}
+
+.field-error {
+  margin: 0;
+  font-size: 13px;
+  color: #d1453b;
+}
