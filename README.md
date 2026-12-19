@@ -5,6 +5,7 @@
 
 - **배포 URL:** https://todocodyssey.vercel.app
 - **GitHub:** https://github.com/okman82/AI_SW_Basic_E1-2
+- **입문자용 설명 페이지:** https://todocodyssey.vercel.app/doc/ (작업 기록 19번 참고)
 
 ## 프로젝트 개요
 
@@ -17,7 +18,7 @@
 | 언어 | JavaScript |
 | 스타일링 | 순수 CSS (CSS 변수 기반 테마, 컴포넌트별 CSS 파일) |
 | 배포 | Vercel |
-| 보너스 (§6) | 전역 상태(Context API) / 성능 최적화(`useMemo`/`useCallback`/`React.memo`) / 인증(Supabase Auth + 보호 라우트) |
+| 보너스 (§6) | 전역 상태(Context API — `AuthContext`, `ThemeContext`) / 성능 최적화(`useMemo`/`useCallback`/`React.memo`) / 인증(Supabase Auth + 보호 라우트) |
 
 ## 설치 및 실행
 
@@ -51,7 +52,7 @@ alter table todos disable row level security;
 ```
 
 > `status`는 처음엔 `completed boolean`이었다가, 상태를 4단계(대기/진행중/보류/완료)로 세분화하면서
-> `status text` + `status_changed_at timestamptz`로 교체했다 (작업 기록 13번 참고).
+> `status text` + `status_changed_at timestamptz`로 교체했다 (작업 기록 15번 참고).
 
 로컬 개발 서버 실행:
 
@@ -138,9 +139,8 @@ npm run build
 
 ### 2026-12-14 — 7. 4단계 진행 (공통 UI 컴포넌트)
 
-- `src/components/`에 재사용 컴포넌트 6개 작성: `Loading`, `EmptyState`, `ErrorState`, `Button`, `Input`, `Card` (+ 각 전용 CSS).
+- `src/components/`에 재사용 컴포넌트 6개 작성: `Loading`, `EmptyState`, `ErrorState`, `Button`, `Input`, `Card` (+ 전용 CSS — `EmptyState`/`ErrorState`는 `StateMessage.css` 하나를 공유).
 - 전부 prop에 따라 표시/동작이 달라지도록 설계 (§4.2 "prop 없는 정적 컴포넌트는 카운트 제외" 규칙 대응).
-- Vite 기본 템플릿 잔재 정리: `src/App.css`, `src/assets/*`, `public/icons.svg` 삭제 (더 이상 참조되지 않는 죽은 파일).
 - 아직 어디서도 사용되지 않아 화면상 변화는 없음 (5단계부터 실제로 쓰임).
 
 ### 2026-12-14 — 8. 5단계 진행 (Supabase 연동 + `useTodos`, 목록 조회)
@@ -209,16 +209,6 @@ npm run build
   > 참고: "Confirm email"은 테스트를 위해 꺼둔 상태입니다. 실제 서비스라면 켜두는 게 정상이지만, 이 미션은 인증 고급 기능이 평가 대상이 아니라서(RULE §5-4) 꺼둔 채로 제출해도 무방합니다. 필요하면 다시 켜도 로그인 기능 자체는 동일하게 동작합니다.
 - Vercel 프로덕션에도 푸시 후 재배포 반영, 재검증함.
 
-### 현재 상태 (최신) — 필수 요구사항 + 보너스 과제 전부 완료
-
-- **0~9단계 + 상태 모델 확장 + 보너스 §6 3가지 전부 완료.**
-- 재사용 컴포넌트 9개: `Button`, `Input`, `Select`, `Card`, `Loading`, `EmptyState`, `ErrorState`, `TodoCard`, `StatusBadge` (모두 prop에 따라 표시/동작이 달라짐 — §4.2 "최소 8개" 요건 충족).
-- 커스텀 훅 2개: `useTodos()`, `useTodoDetail(id)`. 전역 상태 1개: `AuthContext`.
-- 라우트 7개(`/`, `/login`, `/todos`, `/todos/new`, `/todos/:id`, `/todos/:id/edit`, `/profile`) + NotFound. `/profile`은 보호 라우트.
-- 할 일 필드: 제목, 내용, 상태(대기/진행중/보류/완료), 작성일자, 최종 상태 변경일.
-- 성능 최적화: `TodoCard`(`React.memo`) + `TodoList`의 `useCallback`/`useMemo`.
-- 이 README의 "작업 기록" 섹션은 이후 모든 단계가 끝날 때마다 계속 이어서 기록합니다.
-
 ### 2026-12-14 — 17. 화면 디자인 리뉴얼
 
 - 기존 화면은 사실 Vite React 템플릿의 기본값(다크 배경 + 보라색 포인트, 56px짜리 템플릿용 제목, 데모 페이지의 `#root` 폭 고정/가운데 정렬 잔재)이 그대로 남아있던 것 — "고른 디자인"이 아니라 "안 고친 기본값"이었다.
@@ -240,6 +230,26 @@ npm run build
 - **모바일 재검증 중 발견한 문제**: 375px 뷰포트에서 헤더 내비게이션이 줄바꿈 없이 넘치고, 상세 페이지의 `<table>`이 라벨 칼럼 고정폭(140px) 때문에 가로 스크롤이 생기는 걸 발견 → `@media (max-width: 640px)`로 헤더/본문 패딩을 줄이고, 해당 폭 아래에서는 `<table>`의 각 행을 `display: block`으로 바꿔 라벨 위/값 아래로 쌓이게 처리. 재확인 후 가로 스크롤 없이 정상 표시.
 - 로컬에서 라이트↔다크 전환, 데스크톱/모바일(375px) 전 페이지 확인 후 커밋·push, Vercel 프로덕션 재검증 완료.
 
+### 2026-12-15 — 19. 입문자용 설명 페이지 추가 (`public/doc`)
+
+- 웹 개발을 처음 보는 사람도 이 프로젝트를 이해할 수 있도록, 발표 자료와 이 README의 작업 기록을 비유 중심(레고 블록 = 컴포넌트, 집 주소 = 라우팅, 메모장 = state, 택배 = 서버 통신 등)으로 다시 엮은 정적 설명 페이지를 `public/doc/index.html`에 추가.
+- 실제 화면 스크린샷 7장(홈 라이트/다크, 목록, 상세, 로그인, 모바일 목록/상세)을 `public/doc/images/`에 함께 넣음.
+- Vite는 `public/` 폴더를 빌드 결과에 그대로 복사하므로, 별도 라우트 없이 배포 사이트의 `/doc/` 경로로 바로 열림 (https://todocodyssey.vercel.app/doc/). React 앱과는 독립된 페이지라 앱 코드에는 영향 없음.
+
+### 2026-12-19 — 20. README 정리
+
+- 누적 기록이 길어지며 생긴 어긋남을 정리: 설치 섹션의 잘못된 기록 번호 참조(13번→15번), 6·7번에 중복 기록된 템플릿 파일 삭제 내용 제거, 16번 직후에 있던 "현재 상태" 요약을 맨 끝으로 옮기고 17~19번 내용 반영, §7.2 답변 중 16번(성능 최적화) 이후 바뀐 클릭 흐름(`onOpen` + `useCallback`) 반영.
+
+### 현재 상태 (최신) — 필수 요구사항 + 보너스 과제 전부 완료
+
+- **0~9단계 + 상태 모델 확장 + 보너스 §6 3가지 + 디자인 리뉴얼 + 입문자용 설명 페이지 완료.**
+- 재사용 컴포넌트 9개: `Button`, `Input`, `Select`, `Card`, `Loading`, `EmptyState`, `ErrorState`, `TodoCard`, `StatusBadge` (모두 prop에 따라 표시/동작이 달라짐 — §4.2 "최소 8개" 요건 충족). 구조용 컴포넌트 `Layout`(공통 헤더/내비게이션 + `<Outlet />`), `ProtectedRoute`(로그인 가드)는 이 개수에 넣지 않음.
+- 커스텀 훅 2개: `useTodos()`, `useTodoDetail(id)`. 전역 상태(Context) 2개: `AuthContext`(로그인 사용자), `ThemeContext`(라이트/다크, `localStorage` 저장).
+- 라우트 7개(`/`, `/login`, `/todos`, `/todos/new`, `/todos/:id`, `/todos/:id/edit`, `/profile`) + NotFound. `/profile`은 보호 라우트.
+- 할 일 필드: 제목, 내용, 상태(대기/진행중/보류/완료), 작성일자, 최종 상태 변경일.
+- 성능 최적화: `TodoCard`(`React.memo`) + `TodoList`의 `useCallback`(`onOpen`)/`useMemo`(상태별 개수).
+- 이 README의 "작업 기록" 섹션은 이후 단계가 끝날 때마다 위에 이어서 기록하고, 이 "현재 상태" 요약은 항상 작업 기록의 맨 끝에 둡니다.
+
 ---
 
 ## 설명 준비 (workflow.md §7.2 자가 점검)
@@ -247,7 +257,7 @@ npm run build
 ### 1. 컴포넌트가 왜 필요하고, 어떤 기준으로 나눴는가
 
 같은 UI 패턴의 반복을 막고, 작게 나눠 이해/수정하기 쉽게 하기 위해서다. 분리 기준은 3가지:
-- **라우트 경계**: `pages/`(라우트당 1개) vs `components/`(재사용 UI: `Button`/`Input`/`Select`/`Card`/`Loading`/`EmptyState`/`ErrorState`/`StatusBadge`/`TodoCard`)
+- **라우트 경계**: `pages/`(라우트당 1개) vs `components/`(재사용 UI: `Button`/`Input`/`Select`/`Card`/`Loading`/`EmptyState`/`ErrorState`/`StatusBadge`/`TodoCard`). 화면 뼈대·접근 제어를 맡는 `Layout`/`ProtectedRoute`는 재사용 UI가 아닌 구조용 컴포넌트로 따로 본다
 - **반복 패턴 발견 시 추출**: `TodoCard`와 `TodoDetail`이 똑같이 상태 배지(대기/진행중/보류/완료)를 써서 `StatusBadge`로 뽑아냄
 - **로직이 같으면 합친다**: 등록/수정 폼 로직이 동일해서 `TodoForm` 하나가 `id` 유무로 모드만 구분
 
@@ -256,7 +266,7 @@ npm run build
 - **state**: 컴포넌트가 직접 들고 있는, 바뀔 수 있는 값 (`TodoForm`의 `title`, `useTodos`의 `todos`/`loading`/`error`)
 - **props**: 부모가 자식에게 읽기 전용으로 내려주는 값. 자식은 부모가 준 콜백을 호출해 변경을 "요청"만 함
 
-배치 기준: 값을 책임지는 쪽(상위 컴포넌트)에 둔다. `Input`은 자기 state 없이 `value`/`onChange`만 props로 받는 Controlled Input (하향식), `ErrorState`의 `onRetry`·`TodoCard`의 `onClick`은 자식→부모 이벤트 전달 (상향식).
+배치 기준: 값을 책임지는 쪽(상위 컴포넌트)에 둔다. `Input`은 자기 state 없이 `value`/`onChange`만 props로 받는 Controlled Input (하향식), `ErrorState`의 `onRetry`·`TodoCard`의 `onOpen`은 자식→부모 이벤트 전달 (상향식).
 
 ### 3. `useEffect` 실행 시점·의존성 배열·데이터 요청의 관계
 
@@ -279,7 +289,7 @@ return data.length === 0 ? <EmptyState /> : <실제 목록>
 ### 5. `라우팅 → 컴포넌트 → 상태 → 이벤트 → 렌더링`의 연결 흐름
 
 카드 클릭 → 상세 보기 예시:
-1. **이벤트**: `TodoCard` 클릭 → `onClick`의 `navigate(/todos/${id})` 실행
+1. **이벤트**: `TodoCard` 클릭 → 부모(`TodoList`)가 내려준 `onOpen(todo.id)` 호출 → `TodoList`에서 `useCallback`으로 고정해 둔 핸들러가 `navigate(/todos/${id})` 실행 (핸들러를 고정하는 이유는 `TodoCard`의 `React.memo`가 불필요한 리렌더링을 막을 수 있게 하기 위함 — 작업 기록 16번)
 2. **라우팅**: URL이 `/todos/42`로 바뀜 → `<Route path="todos/:id">` 매칭
 3. **컴포넌트**: `TodoDetail` 렌더링
 4. **상태**: `useParams()`로 `id` 추출 → `useTodoDetail(id)`가 `loading:true → fetch → todo 저장`
